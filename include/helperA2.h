@@ -13,23 +13,3 @@ any and all material that I have used, be it directly quoted or
 paraphrased. Furthermore, I certify that this assignment was written
 by me in its entirety.
 */
-//#include "givenA2.h"
-
-int readContacts (char * fileName){
-
-    char empId[4];
-    char *Fname;
-    char *Lname;
-    char *cEmail;
-    FILE * fileHandle
-    fileHandle = fopen (fileName, "rb");
-
-    char myString[100];
-
-    // Read the content and store it inside myString
-    fread ( myString, sizeof (struct contact), 1, fileHandle);
-    printf("\n%s\n",myString);
-
-
-    return 0;    
-}

@@ -1,7 +1,7 @@
 /*
-Student Name: Firstname Lastname
-Student ID: #######
-Due Date: Mon Day, Year
+Student Name: Anagha Kulkarni
+Student ID: 1317178
+Due Date: Mar 2, 2025
 Course: CIS*2500
 I have exclusive control over this submission via my password.
 By including this header comment, I certify that:
@@ -19,11 +19,11 @@ by me in its entirety.
 void createContacts (char * fileName){
 
     int lenEmpId, lenFName, lenLName, lenCEmail;
-    char empId[4];
+    char empId[5];
     char *Fname;
     char *Lname;
     char *cEmail;
-    
+    FILE * fileHandle;
     
     struct contact  contact1;
     long curPos = sizeof(contact1);
@@ -45,11 +45,14 @@ void createContacts (char * fileName){
     scanf("%s", cEmail);
 
 
-    printf("\nEmployee Id: %s\n", empId);
-    printf("First name: %s\n", Fname);
-    printf("Last name: %s\n", Lname);
-    printf("Email: %s\n", cEmail);
+    // printf("\nEmployee Id: %s\n", empId);
+    // printf("First name: %s\n", Fname);
+    // printf("Last name: %s\n", Lname);
+    // printf("Email: %s\n", cEmail);
+    fileHandle = fopen (fileName, "ab");
+    //fseek(fileHandle, 0, SEEK_END);
 
+    //curPos = ftell(fileHandle);
 
     contact1.empIdPosn = curPos;
     lenEmpId = strlen(empId) * sizeof(char);
@@ -66,29 +69,22 @@ void createContacts (char * fileName){
     contact1.emailPosn = curPos;
     lenCEmail = strlen(cEmail) * sizeof(char);
     curPos = curPos + lenCEmail;
-    
 
-    contact1.next = curPos +39;
-
-
-    //printf("%ld, %ld\n", curPos, contact1.next);
-
-    FILE * fileHandle;
-    fileHandle = fopen (fileName, "ab");
+    contact1.next = curPos;
 
     if (fileHandle == NULL){
         printf("couldnt open file %s \n", fileName);
     }else {
         fwrite(&contact1, sizeof(struct contact), 1, fileHandle);
 
-        fwrite(&empId, sizeof(char), lenEmpId, fileHandle);
-        fwrite(&Fname, sizeof(char), lenFName, fileHandle);
-        fwrite(&Lname, sizeof(char), lenLName, fileHandle);
-        fwrite(&cEmail, sizeof(char), lenCEmail, fileHandle);
+        fwrite(empId, sizeof(char), lenEmpId, fileHandle);
+        fwrite(Fname, sizeof(char), lenFName, fileHandle);
+        fwrite(Lname, sizeof(char), lenLName, fileHandle);
+        fwrite(cEmail, sizeof(char), lenCEmail, fileHandle);
         
     }
 
-    //printf("%ld", sizeof(contact1));
+    
     fclose(fileHandle);
     free(Fname);
     free(Lname);
