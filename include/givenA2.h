@@ -1,7 +1,7 @@
 /*
-Student Name: Firstname Lastname
-Student ID: #######
-Due Date: Mon Day, Year
+Student Name: Anagha Kulkarni
+Student ID: 1317178
+Due Date: Mar 2, 2025
 Course: CIS*2500
 I have exclusive control over this submission via my password.
 By including this header comment, I certify that:
