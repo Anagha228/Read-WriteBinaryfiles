@@ -19,49 +19,57 @@ by me in its entirety.
 // #include "searchContactsA2.c"
 #include "../include/givenA2.h"
 
-int main (int argc, char **argv){
-    char makeContact[4];
-    int myChoiceFunc=0, keyId, matchFound;
-    do{
-        while(strcmp(makeContact, "No")!=0 && strcmp(makeContact,"Yes") !=0){
-            printf("\nDo you wish to enter a new contact (Yes or No)?: ");
-            scanf("%s", makeContact);
-        }
-        if (strcmp(makeContact, "Yes") == 0 ){
-            // task 1
-            createContacts (argv[1]);
-        }else if (strcmp(makeContact, "No") == 0){
-            do {
-                printf("\nEnter a choice :\n1 to print, 2 to search, 3 to create more, -1 to exit: ");
-                scanf("%d", &myChoiceFunc); 
+int main(int argc, char **argv) {
+    char makeContact[4] = "";  // Initialize to avoid garbage values
+    int myChoiceFunc = 0, keyId, matchFound;
 
-                if (myChoiceFunc == 1 ){
-                    // task 2
-                    readContacts (argv[1]);
-                    
-                }else if (myChoiceFunc == 2){
-                    // task 3
-                    printf("Search for Employee Id? ");
-                    scanf("%d", &keyId);
-                    if(keyId<1 || keyId >9999){
-                        printf("Search for Employee Id?");
+    do {
+        // Reset makeContact 
+        makeContact[0] = '\0';  
+
+        // Prompt user for "Yes" or "No" until a valid input is received
+        do {
+            printf("\nDo you wish to enter a new contact (Yes or No)?: ");
+            scanf("%3s", makeContact);  // Limit input to prevent overflow
+        } while (strcmp(makeContact, "No") != 0 && strcmp(makeContact, "Yes") != 0);
+
+        if (strcmp(makeContact, "Yes") == 0) {
+            // Task 1: Create contacts
+            createContacts(argv[1]);
+            printf("Done creating contacts.\n");
+        } else if (strcmp(makeContact, "No") == 0) {
+            do {
+                printf("\nEnter a choice:\n1 to print, 2 to search, 3 to create more, -1 to exit: ");
+                scanf("%d", &myChoiceFunc);
+
+                if (myChoiceFunc == 1) {
+                    // Task 2: Read contacts
+                    readContacts(argv[1]);
+
+                } else if (myChoiceFunc == 2) {
+                    // Task 3: Search contacts
+                    do {
+                        printf("Search for Employee Id (1-9999)? ");
                         scanf("%d", &keyId);
-                    }
-                    matchFound = searchContacts (argv[1], keyId);
-                    if (matchFound == 0){
+                    } while (keyId < 1 || keyId > 9999);
+
+                    matchFound = searchContacts(argv[1], keyId);
+                    if (matchFound == 0) {
                         printf("\nNo match found.\n");
                     }
-                }else if (myChoiceFunc == 3){
-                    // task 1
-                    createContacts (argv[1]);
+
+                } else if (myChoiceFunc == 3) {
+                    // Task 1: Create more contacts
+                    createContacts(argv[1]);
                 }
-            } while( myChoiceFunc != -1);
-            if (myChoiceFunc == -1){
+
+            } while (myChoiceFunc != -1);
+
+            if (myChoiceFunc == -1) {
                 return 0;
             }
-            
         }
     } while (strcmp(makeContact, "Yes") == 0);
-        
+
     return 0;
 }

@@ -19,8 +19,9 @@ by me in its entirety.
 void createContacts (char * fileName){
 
     int lenEmpId, lenFName, lenLName, lenCEmail;
-    int empId, empList[2000], i=0;
+    int empId, empList[2000] ={0}, i=0;
     int x = 1;
+    int isDuplicate;
     char *Fname, FnameGets[50];
     char *Lname, LnameGets[50];
     char *cEmail, cEmailGets[50];
@@ -35,46 +36,28 @@ void createContacts (char * fileName){
         return;
     }
 
+    // collecting all the id together in an array to check for duplicates 
     while ( fread (&contact2, sizeof (struct contact), 1, fileHandle) ==1){
-        //printf("in while\n");
-        //printf("Reading contact at position: %ld\n", ftell(fileHandle));
-
-        // Debug: Print stored positions
-        // printf("empIdPosn: %ld, firstNamePosn: %ld, lastNamePosn: %ld, emailPosn: %ld\n",
-        //         contact2.empIdPosn, contact2.firstNamePosn, contact2.lastNamePosn, 
-        //         contact2.emailPosn);
-        //Emp ID
+        //Emp Id
         fseek (fileHandle, contact2.empIdPosn, SEEK_SET);
-        //myCurPos = ftell(fileHandle);
-        //printf("done EmpId CurrPos %ld  EmpID Pos %ld\n",myCurPos, contact1.empIdPosn);
         fread (&empId, sizeof(int), 1, fileHandle);
-        //printf(" emp id 2222 %d\n", empId);
         empList[i]= empId;
         fseek(fileHandle, contact2.next, SEEK_SET);
-        //printf("done fread1 position %ld Employee ID %d\n",contact1.firstNamePosn, empId);
         i++;
     }
-    // for(int j= 0; j<2000; j++){
-    //     if(empList[j]==0){
-    //         break;
-    //     }else{
-    //         //printf("%d, ", empList[j]);
-    //     }
-    // }
-    // //printf("\n");
 
     fclose(fileHandle);
 
+    // opening in append mode
     fileHandle = fopen (fileName, "ab");
     if (fileHandle == NULL) {
         printf("Error: Could not open file %s\n", fileName);
         return;
     }
-
     curPos = ftell(fileHandle);
     startOfNewRec = curPos;
-    //printf("Current Position of the File %ld\n", curPos);
-
+    
+    //dynamic allocation of name and email
     Fname = malloc (sizeof (char)* 50);
     Lname = malloc (sizeof (char)* 50);
     cEmail = malloc (sizeof (char)* 50);
@@ -85,57 +68,41 @@ void createContacts (char * fileName){
         return;
     }
 
-    while (x==1){
+    //collecting emp id while checking for duplicates 
+    do {
+        isDuplicate = 0;  // Assume the ID is unique at the start
+    
         printf("Employee Id: ");
         scanf("%d", &empId);
-        while (getchar() != '\n'); // Consume the leftover newline from scanf
-        
-        for(int j= 0; j<2000; j++){
-            if(empList[j]==0){
+        while (getchar() != '\n'); // Clear input buffer
+    
+        // Check if the ID already exists
+        for (int j = 0; j < i; j++) {
+            if (empId == empList[j]) {
+                printf("Employee Id is duplicate, please enter a valid Id\n");
+                isDuplicate = 1;  // Mark as duplicate
                 break;
-            }else{
-                if(empId==empList[j]){
-                    printf("Employee Id is duplicate please enter a valid Id\n");
-                    x = 1;
-                    break;
-                }else{
-                    x = 0;
-                }
             }
         }
-    }   
+    } while (isDuplicate == 1);
     
-
+    // collecting name and email of new contact
     printf("First Name: ");
-    //scanf("%49s", Fname);
     fgets(FnameGets, sizeof(FnameGets), stdin);
     FnameGets[strcspn(FnameGets, "\n")] = '\0'; 
-    //printf("%s\n\n", Fname);
-    strcpy(Fname, FnameGets);
+    strncpy(Fname, FnameGets, 49);
 
     printf("Last Name: ");
-    //scanf("%49s", Lname);
     fgets(LnameGets, sizeof(LnameGets), stdin);
     LnameGets[strcspn(LnameGets, "\n")] = '\0';
-    strcpy(Lname, LnameGets);
+    strncpy(Lname, LnameGets, 49);
 
     printf("Email: ");
-    //scanf("%49s", cEmail);
     fgets(cEmailGets, sizeof(cEmailGets), stdin);
     cEmailGets[strcspn(cEmailGets, "\n")] = '\0';
-    strcpy(cEmail, cEmailGets);
+    strncpy(cEmail, cEmailGets, 49);
 
-
-
-    // printf("\nEmployee Id: %d\n", empId);
-    // printf("First name: %s\n", Fname);
-    // printf("Last name: %s\n", Lname);
-    // printf("Email: %s\n", cEmail);
-    //fseek(fileHandle, 0, SEEK_END);
-
-    //curPos = ftell(fileHandle);
-    //printf("Size of Contact %ld\n",sizeof(contact1));
-
+    //calculating postions 
     lenEmpId = sizeof(empId);
     lenFName = strlen(Fname) + 1;
     lenLName = strlen(Lname) + 1;
@@ -147,26 +114,14 @@ void createContacts (char * fileName){
     contact1.emailPosn = contact1.lastNamePosn + lenLName;
     contact1.next = contact1.emailPosn + lenCEmail;
 
-    // printf("Employee ID CurPos %ld LenEmpID %d Empid %d\n",contact1.empIdPosn,lenEmpId, empId );
-    // printf("First Name CurPos %ld LenFName %d FName %s\n",contact1.firstNamePosn,lenFName, Fname );
-    // printf("Last Name CurPos %ld LenLName %d LName %s\n",contact1.lastNamePosn,lenLName, Lname );
-    // printf("Email CurPos %ld LencEmail %d cEmail %s\n",contact1.emailPosn,lenCEmail, cEmail );
-    // printf("Contact1.next %ld \n",contact1.next );
-    
-
-    // printf("my Current Position below Write Contact1 %ld\n", ftell(fileHandle) );
+    // writing struct onto file
     fwrite(&contact1, sizeof(struct contact), 1, fileHandle);
 
-    //printf("my Current Position below Write EmpID %ld\n", ftell(fileHandle) );
+    // writing id, name, and email onto file
     fwrite(&empId, sizeof(int), 1, fileHandle);
-    //printf("my Current Position below Write FirstName %ld\n", ftell(fileHandle) );
     fwrite(Fname, sizeof(char), lenFName, fileHandle);
-    //printf("my Current Position below Write LastName %ld\n", ftell(fileHandle) );
     fwrite(Lname, sizeof(char), lenLName, fileHandle);
-    //printf("my Current Position below Write EmailId %ld\n", ftell(fileHandle) );
     fwrite(cEmail, sizeof(char), lenCEmail, fileHandle);
-    
-
     
     fclose(fileHandle);
     free(Fname);
